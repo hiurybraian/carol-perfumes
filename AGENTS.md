@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep authorization roles in a dedicated `user_roles` table, never in profiles, to prevent profile-driven privilege escalation.
+- Use TanStack Start server functions for app-internal database operations and reserve public server routes for external callbacks.
+- Keep the storefront public and place all administrative surfaces under the integration-managed authenticated route hierarchy.
