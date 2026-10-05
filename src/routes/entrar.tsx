@@ -1,0 +1,44 @@
+import { useState, type FormEvent } from "react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { signInFn } from "@/features/auth-functions";
+
+export const Route = createFileRoute("/entrar")({ component: SignIn });
+
+function SignIn() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      const result = await signInFn({ data: { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") } });
+      if (!result.ok) { setError(result.message); return; }
+      await router.invalidate();
+      await router.navigate({ to: "/admin" });
+    } catch { setError("Não foi possível entrar. Confira a configuração da loja."); }
+    finally { setBusy(false); }
+  }
+
+  return <main className="grid min-h-screen place-items-center bg-background px-5 py-10">
+    <div className="w-full max-w-md border border-border bg-card p-8 sm:p-10">
+      <Link to="/" className="font-display text-xl">CAROL <span className="text-luxe">PERFUMES</span></Link>
+      <p className="eyebrow mt-10">Acesso reservado</p>
+      <h1 className="font-display mt-2 text-4xl">Área da Carol</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Entre para editar os produtos da loja.</p>
+      <form onSubmit={submit} className="mt-8 space-y-5">
+        <div className="space-y-2"><Label htmlFor="email">E-mail</Label><Input id="email" name="email" type="email" autoComplete="email" required /></div>
+        <div className="space-y-2"><Label htmlFor="password">Senha</Label><Input id="password" name="password" type="password" autoComplete="current-password" required /></div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <Button type="submit" variant="flame" className="w-full" disabled={busy}>{busy ? "Entrando..." : "Entrar"}</Button>
+      </form>
+      <Link to="/" className="mt-7 inline-block text-sm text-muted-foreground hover:text-foreground">← Voltar para a loja</Link>
+    </div>
+  </main>;
+}

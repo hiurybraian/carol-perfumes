@@ -1,52 +1,56 @@
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowDown, Search } from "lucide-react";
 import { toast } from "sonner";
-
 import heroImage from "@/assets/aurum-hero.jpg";
-import ingredientsImage from "@/assets/ingredients.jpg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import { perfumes, type OlfactoryFamily, type Perfume } from "@/lib/perfumes";
-import { useCart } from "./cart-context";
+import type { Perfume } from "@/lib/perfumes";
 import { CartSheet } from "./cart-sheet";
+import { useCart } from "./cart-context";
 import { PerfumeCard } from "./perfume-card";
 
-const families: OlfactoryFamily[] = ["Todos", "Amadeirado", "Cítrico", "Floral"];
-
-export function Storefront() {
-  const [family, setFamily] = useState<OlfactoryFamily>("Todos");
+export function Storefront({ products, demo, whatsapp }: { products: Perfume[]; demo: boolean; whatsapp: string }) {
+  const [family, setFamily] = useState("Todos");
   const [query, setQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const { addItem } = useCart();
-  const visiblePerfumes = useMemo(() => perfumes.filter((perfume) => {
-    const matchesFamily = family === "Todos" || perfume.family === family;
+  const canOrder = !demo && Boolean(whatsapp);
+  const families = useMemo(() => ["Todos", ...new Set(products.map((product) => product.family))], [products]);
+  const visible = useMemo(() => products.filter((product) => {
     const term = query.trim().toLocaleLowerCase("pt-BR");
-    const matchesQuery = !term || `${perfume.name} ${perfume.brand} ${perfume.family} ${perfume.description}`.toLocaleLowerCase("pt-BR").includes(term);
-    return matchesFamily && matchesQuery;
-  }), [family, query]);
+    return (family === "Todos" || product.family === family)
+      && (!term || `${product.name} ${product.brand} ${product.family} ${product.description}`.toLocaleLowerCase("pt-BR").includes(term));
+  }), [family, products, query]);
 
-  function handleAdd(perfume: Perfume) { addItem(perfume); toast.success(`${perfume.name} foi adicionado à sacola.`); }
+  function add(product: Perfume) {
+    if (!canOrder) return;
+    addItem(product);
+    toast.success(`${product.name} foi adicionado à sacola.`);
+  }
 
   return <main className="min-h-screen bg-background text-foreground">
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
-        <a href="#top" className="font-display text-2xl uppercase">AURUM<span className="text-primary">.</span></a>
-        <nav aria-label="Principal" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex"><a href="#colecao" className="text-foreground">Vitrine</a><a href="#colecao">Coleção</a><a href="#notas">Notas</a></nav>
-        <div className="flex items-center gap-2"><Button variant="luxe" size="sm" onClick={() => toast.info("O painel será liberado quando o Lovable Cloud estiver disponível.")}>Admin</Button><CartSheet open={cartOpen} onOpenChange={setCartOpen} /></div>
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5">
+        <a href="#inicio" className="font-display text-2xl tracking-[.08em]">CAROL <span className="text-luxe">PERFUMES</span></a>
+        <nav aria-label="Principal" className="hidden gap-8 text-xs uppercase tracking-[.2em] text-muted-foreground md:flex"><a href="#colecao" className="hover:text-foreground">Coleção</a><a href="#sobre" className="hover:text-foreground">Sobre a loja</a></nav>
+        {canOrder ? <CartSheet open={cartOpen} onOpenChange={setCartOpen} whatsapp={whatsapp} /> : <Link to="/entrar" className="text-xs uppercase tracking-widest text-muted-foreground">Área da Carol</Link>}
       </div>
     </header>
-    <section id="top" className="border-b border-border/60">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:grid-cols-[1.1fr_0.9fr]">
-        <div><p className="eyebrow mb-5">Edição 07 · Eau de Parfum</p><h1 className="font-display text-[clamp(3.3rem,10vw,7.5rem)] uppercase leading-[0.82]">Aromas<br/><span className="text-luxe">que não</span><br/>se apagam</h1><p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">Composição olfativa de alta concentração, maturada em carvalho e engarrafada à mão em São Paulo.</p><div className="mt-8 flex flex-wrap gap-4"><Button variant="flame" size="lg" onClick={() => document.querySelector("#colecao")?.scrollIntoView({ behavior: "smooth" })}>Comprar agora</Button><Button variant="luxe" size="lg" onClick={() => document.querySelector("#colecao")?.scrollIntoView({ behavior: "smooth" })}>Ver coleção</Button></div><div className="mt-10 flex gap-8"><Metric value="07" label="fragrâncias"/><Metric value="96%" label="essência natural"/><Metric value="24h" label="projeção"/></div></div>
-        <div className="relative mx-auto w-full max-w-md"><div className="absolute -inset-5 rotate-6 rounded-3xl border border-luxe/20"/><img src={heroImage} alt="Frasco âmbar AURUM sobre seda negra" width={912} height={1104} fetchPriority="high" className="relative aspect-[4/5] w-full rounded-3xl object-cover"/><div className="absolute -bottom-4 -left-3 -rotate-3 bg-primary px-4 py-3 font-display text-lg uppercase text-primary-foreground">R$ 489</div></div>
+    {demo && <div className="bg-luxe px-5 py-3 text-center text-sm text-background">Prévia com produtos ilustrativos. Configure o catálogo para começar a receber pedidos.</div>}
+    {!demo && !whatsapp && <div className="bg-luxe px-5 py-3 text-center text-sm text-background">Os pedidos pelo WhatsApp estarão disponíveis em breve.</div>}
+    <section id="inicio" className="border-b border-border">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 md:grid-cols-2 md:py-20">
+        <div><p className="eyebrow mb-5">Perfumaria escolhida com carinho</p><h1 className="font-display max-w-xl text-[clamp(3.8rem,8vw,7rem)] leading-[.93]">Seu próximo aroma favorito está aqui.</h1><p className="mt-7 max-w-md text-base leading-relaxed text-muted-foreground">Explore a coleção da Carol, conheça cada fragrância e peça diretamente pelo WhatsApp.</p><a href="#colecao" className="mt-9 inline-flex items-center gap-3 border-b border-luxe pb-2 text-sm uppercase tracking-[.18em] text-luxe">Explorar perfumes <ArrowDown className="size-4" /></a></div>
+        <div className="relative mx-auto w-full max-w-md"><div className="absolute -inset-4 translate-x-3 translate-y-3 border border-luxe/40"/><img src={heroImage} alt="Frasco de perfume em composição elegante" width={912} height={1104} fetchPriority="high" className="relative aspect-[4/5] w-full object-cover" /></div>
       </div>
     </section>
-    <section aria-label="Filtros" className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 border-b border-border/60 px-5 py-8"><span className="mr-2 text-xs uppercase text-muted-foreground">Filtrar</span>{families.map((item) => <Button key={item} variant={family === item ? "pill" : "luxe"} size="sm" onClick={() => setFamily(item)} aria-pressed={family === item}>{item}</Button>)}<div className="relative ml-auto w-full sm:w-auto"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground"/><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar fragrância…" aria-label="Buscar fragrância" className="min-w-56 pl-9"/></div></section>
-    <section id="colecao" className="mx-auto max-w-6xl px-5 py-14"><div className="mb-8 flex items-end justify-between"><h2 className="font-display text-3xl uppercase">Em destaque</h2><span className="text-sm font-bold uppercase text-primary">{visiblePerfumes.length} fragrâncias</span></div>{visiblePerfumes.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{visiblePerfumes.map((perfume) => <PerfumeCard key={perfume.id} perfume={perfume} onAdd={handleAdd}/>)}</div> : <div className="border border-dashed border-border py-20 text-center text-muted-foreground">Nenhuma fragrância encontrada.</div>}</section>
-    <section id="notas" className="border-t border-border/60 bg-card"><div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:grid-cols-[1fr_1.3fr]"><img src={ingredientsImage} alt="Baunilha, madeira, flor de laranjeira e vetiver" width={1008} height={704} loading="lazy" className="aspect-[10/7] w-full rounded-2xl object-cover"/><div><p className="eyebrow">Fumaça Negra · 50 ml</p><h2 className="mt-3 font-display text-5xl uppercase">Pirâmide<br/>olfativa</h2><div className="mt-6 space-y-4">{Object.entries({ Saída: perfumes[0]?.notes.top ?? "", Corpo: perfumes[0]?.notes.heart ?? "", Fundo: perfumes[0]?.notes.base ?? "" }).map(([label, value]) => <div key={label} className="grid grid-cols-[5rem_1fr] gap-4 border-b border-border pb-4 last:border-0"><span className="font-display text-xl uppercase text-luxe">{label}</span><span className="text-muted-foreground">{value}</span></div>)}</div><Button variant="flame" size="lg" className="mt-8" onClick={() => perfumes[0] && handleAdd(perfumes[0])}>Adicionar à sacola</Button></div></div></section>
-    <footer className="border-t border-border/60"><div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-10 md:flex-row"><span className="font-display text-xl uppercase">AURUM<span className="text-primary">.</span></span><p className="text-center text-xs uppercase text-muted-foreground">Perfumaria autoral · São Paulo, Brasil</p><p className="text-xs uppercase text-muted-foreground">© 2026 AURUM</p></div></footer>
+    <section id="colecao" className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow">Encontre a sua essência</p><h2 className="font-display mt-2 text-4xl md:text-5xl">Nossa coleção</h2></div><span className="text-sm text-muted-foreground">{visible.length} fragrância{visible.length === 1 ? "" : "s"}</span></div>
+      <div className="mb-8 flex flex-wrap gap-3">{families.map((item) => <Button key={item} variant={family === item ? "pill" : "luxe"} size="sm" aria-pressed={family === item} onClick={() => setFamily(item)}>{item}</Button>)}<div className="relative w-full sm:ml-auto sm:w-64"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground"/><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar perfume..." aria-label="Buscar perfume" className="pl-9"/></div></div>
+      {visible.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{visible.map((product) => <PerfumeCard key={product.id} perfume={product} onAdd={add} canOrder={canOrder} />)}</div> : <div className="border border-dashed border-border px-5 py-20 text-center text-muted-foreground">{products.length ? "Nenhum perfume encontrado para esta busca." : "A coleção está sendo preparada. Volte em breve."}</div>}
+    </section>
+    <section id="sobre" className="border-t border-border bg-card"><div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[.7fr_1.3fr] md:py-20"><p className="eyebrow">Da Carol para você</p><div><h2 className="font-display text-4xl md:text-5xl">Perfumes para momentos que ficam.</h2><p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">Escolha com calma, veja os detalhes de cada perfume e converse com a Carol para confirmar disponibilidade e entrega.</p></div></div></section>
+    <footer className="border-t border-border"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-5 px-5 py-10 text-xs text-muted-foreground md:flex-row"><span className="font-display text-lg text-foreground">CAROL PERFUMES</span><span>Pedidos e atendimento pelo WhatsApp</span><Link to="/entrar" className="hover:text-foreground">Área da Carol</Link></div></footer>
   </main>;
 }
-
-function Metric({ value, label }: { value: string; label: string }) { return <div><div className="font-display text-3xl">{value}</div><div className={cn("text-xs uppercase text-muted-foreground")}>{label}</div></div>; }

@@ -8,10 +8,10 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { formatBRL } from "@/lib/perfumes";
 import { useCart } from "./cart-context";
 
-interface CartSheetProps { open: boolean; onOpenChange: (open: boolean) => void; }
+interface CartSheetProps { open: boolean; onOpenChange: (open: boolean) => void; whatsapp: string; }
 
-export function CartSheet({ open, onOpenChange }: CartSheetProps) {
-  const { lines, itemCount, subtotal, updateQuantity, removeItem, clearCart } = useCart();
+export function CartSheet({ open, onOpenChange, whatsapp }: CartSheetProps) {
+  const { lines, itemCount, subtotal, updateQuantity, removeItem } = useCart();
 
   function handleCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,10 +22,8 @@ export function CartSheet({ open, onOpenChange }: CartSheetProps) {
     if (!name || phone.length < 8) { toast.error("Preencha nome e telefone para continuar."); return; }
     const summary = lines.map((line) => `${line.quantity}x ${line.perfume.name}`).join(", ");
     const message = encodeURIComponent(`Olá, sou ${name}. Quero fazer o pedido: ${summary}. Total: ${formatBRL(subtotal)}. Telefone: ${phone}`);
-    window.open(`https://wa.me/?text=${message}`, "_blank", "noopener,noreferrer");
-    clearCart();
-    onOpenChange(false);
-    toast.success("Pedido preparado para envio no WhatsApp.");
+    window.open(`https://wa.me/${whatsapp}?text=${message}`, "_blank", "noopener,noreferrer");
+    toast.success("Conclua o envio da mensagem no WhatsApp.");
   }
 
   return (

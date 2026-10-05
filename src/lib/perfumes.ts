@@ -2,14 +2,12 @@ import fumacaNegra from "@/assets/fumaca-negra.jpg";
 import nevoaJasmim from "@/assets/nevoa-jasmim.jpg";
 import solSicilia from "@/assets/sol-sicilia.jpg";
 
-export type OlfactoryFamily = "Todos" | "Amadeirado" | "Cítrico" | "Floral";
-
 export interface Perfume {
   id: string;
   name: string;
   brand: string;
-  family: Exclude<OlfactoryFamily, "Todos">;
-  concentration: "EDP" | "Parfum";
+  family: string;
+  concentration: string;
   volumeMl: number;
   price: number;
   stock: number;
