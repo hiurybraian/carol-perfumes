@@ -12,3 +12,4 @@
 - Keep authorization roles in a dedicated `user_roles` table, never in profiles, to prevent profile-driven privilege escalation.
 - Use TanStack Start server functions for app-internal database operations and reserve public server routes for external callbacks.
 - Keep the storefront public and place all administrative surfaces under the integration-managed authenticated route hierarchy.
+- After completing code changes, commit and push them to the connected `main` branch, then verify the Lovable project reports the new commit in sync before telling the user it is ready to publish.
