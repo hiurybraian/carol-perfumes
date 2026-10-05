@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,7 +33,7 @@ export function Storefront() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
         <a href="#top" className="font-display text-2xl uppercase">AURUM<span className="text-primary">.</span></a>
         <nav aria-label="Principal" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex"><a href="#colecao" className="text-foreground">Vitrine</a><a href="#colecao">Coleção</a><a href="#notas">Notas</a></nav>
-        <div className="flex items-center gap-2"><Button asChild variant="luxe" size="sm"><Link to="/admin">Admin</Link></Button><CartSheet open={cartOpen} onOpenChange={setCartOpen} /></div>
+        <div className="flex items-center gap-2"><Button variant="luxe" size="sm" onClick={() => toast.info("O painel será liberado quando o Lovable Cloud estiver disponível.")}>Admin</Button><CartSheet open={cartOpen} onOpenChange={setCartOpen} /></div>
       </div>
     </header>
     <section id="top" className="border-b border-border/60">
