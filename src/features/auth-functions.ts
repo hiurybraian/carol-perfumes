@@ -1,10 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
-import { appSession, requireAdmin, supabaseRequest } from "@/server/supabase";
+import { appSession, config, requireAdmin, supabaseRequest } from "@/server/supabase";
+
+const unavailableMessage = "Acesso administrativo indisponível: o banco de dados da loja ainda não foi conectado.";
+
+export const getAuthStatusFn = createServerFn({ method: "GET" }).handler(async () => ({
+  ready: Boolean(config() && (process.env["SESSION_SECRET"]?.length ?? 0) >= 32),
+}));
 
 export const signInFn = createServerFn({ method: "POST" })
   .validator((data: { email: string; password: string }) => ({ email: data.email.trim(), password: data.password }))
   .handler(async ({ data }) => {
     if (!data.email || !data.password) return { ok: false, message: "Informe e-mail e senha." };
+    if (!config() || (process.env["SESSION_SECRET"]?.length ?? 0) < 32)
+      return { ok: false, message: unavailableMessage };
     const response = await supabaseRequest("/auth/v1/token?grant_type=password", undefined, {
       method: "POST", body: JSON.stringify(data),
     });
