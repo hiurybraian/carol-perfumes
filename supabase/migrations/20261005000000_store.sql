@@ -44,22 +44,30 @@ alter table public.user_roles enable row level security;
 alter table public.profiles enable row level security;
 alter table public.perfumes enable row level security;
 
+drop policy if exists "read own role" on public.user_roles;
 create policy "read own role" on public.user_roles for select to authenticated
   using (user_id = (select auth.uid()));
 
+drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select to authenticated
   using (id = (select auth.uid()) or (select public.is_admin()));
+drop policy if exists "insert own profile" on public.profiles;
 create policy "insert own profile" on public.profiles for insert to authenticated
   with check (id = (select auth.uid()));
+drop policy if exists "update own profile" on public.profiles;
 create policy "update own profile" on public.profiles for update to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
+drop policy if exists "read published or admin" on public.perfumes;
 create policy "read published or admin" on public.perfumes for select to anon, authenticated
   using (published or (select public.is_admin()));
+drop policy if exists "admin insert perfume" on public.perfumes;
 create policy "admin insert perfume" on public.perfumes for insert to authenticated
   with check ((select public.is_admin()));
+drop policy if exists "admin update perfume" on public.perfumes;
 create policy "admin update perfume" on public.perfumes for update to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
+drop policy if exists "admin delete perfume" on public.perfumes;
 create policy "admin delete perfume" on public.perfumes for delete to authenticated
   using ((select public.is_admin()));
 
@@ -67,6 +75,7 @@ create or replace function public.touch_perfume_updated_at()
 returns trigger language plpgsql as $$
 begin new.updated_at = now(); return new; end $$;
 
+drop trigger if exists touch_perfume_updated_at on public.perfumes;
 create trigger touch_perfume_updated_at before update on public.perfumes
 for each row execute function public.touch_perfume_updated_at();
 

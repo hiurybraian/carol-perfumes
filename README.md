@@ -4,12 +4,12 @@ Vitrine pública de perfumes e outros produtos de beleza com CTAs para o WhatsAp
 
 ## Configuração do catálogo e do login
 
-1. Ative um projeto Supabase ou Lovable Cloud e execute, nesta ordem, [`20261005000000_store.sql`](supabase/migrations/20261005000000_store.sql) e [`20261006000000_mary_kay_products.sql`](supabase/migrations/20261006000000_mary_kay_products.sql). A tabela antiga `perfumes` fica apenas por compatibilidade; a loja usa `products`.
-2. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SESSION_SECRET` no servidor conforme [`.env.example`](.env.example). O segredo da sessão precisa de pelo menos 32 caracteres aleatórios. O WhatsApp do criativo já é o padrão; `WHATSAPP_NUMBER` permite substituí-lo.
-3. Crie ou convide a conta da Carolaine no Supabase Auth, confirme a posse do e-mail informado por ela e, só então, conceda o papel `admin` na tabela `user_roles` usando o comando ao fim da nova migração. Não coloque funções de acesso em `profiles` e não crie senhas no código.
+1. O projeto Supabase `carol-perfumes` (`ulprsihawrphopjffbyz`) está vinculado à Lovable. As tabelas e políticas de [`20261005000000_store.sql`](supabase/migrations/20261005000000_store.sql) e [`20261006000000_mary_kay_products.sql`](supabase/migrations/20261006000000_mary_kay_products.sql) já foram aplicadas. A tabela antiga `perfumes` fica apenas por compatibilidade; a loja usa `products`.
+2. O arquivo [`.env`](.env) contém apenas a URL e a chave *publicável* necessárias ao build da Lovable. Não adicione senhas, service role keys ou outros segredos a ele. O servidor também aceita as variáveis de integração `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. As sessões usam cookies HTTP-only com tokens que o Supabase valida a cada acesso; não há segredo de sessão local. O WhatsApp do criativo já é o padrão; `WHATSAPP_NUMBER` permite substituí-lo no servidor.
+3. A Carolaine cria a própria conta em `/entrar` → **Primeiro acesso? Criar conta** e confirma o e-mail. Só depois, conceda o papel `admin` em `user_roles` usando o comando ao fim da nova migração. Não coloque funções de acesso em `profiles` e não crie senhas no código.
 4. A Carolaine entra em `/entrar` e pode cadastrar, editar, publicar ou excluir qualquer produto do catálogo. A vitrine mostra apenas produtos publicados.
 
-Sem banco configurado, o site apresenta a identidade e os contatos reais da Carolaine, com o catálogo vazio e identificado como em preparação. Não há produtos ou preços fictícios. O botão de cada item cadastrado abre o WhatsApp com a mensagem `Olá, Carol, estou interessada no <nome do produto>`; os CTAs gerais já funcionam sem o banco.
+Enquanto não houver produtos publicados, a vitrine mostra o catálogo em preparação. Não há produtos ou preços fictícios. O botão de cada item cadastrado abre o WhatsApp com a mensagem `Olá, Carol, estou interessada no <nome do produto>`; os CTAs gerais funcionam sem produtos cadastrados.
 
 ## Desenvolvimento
 

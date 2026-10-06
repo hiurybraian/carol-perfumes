@@ -12,5 +12,5 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const catalog = Route.useLoaderData();
-  return <Storefront products={catalog.products} demo={catalog.demo} whatsapp={catalog.whatsapp} />;
+  return <Storefront products={catalog.products} demo={catalog.demo} unavailable={catalog.unavailable} whatsapp={catalog.whatsapp} />;
 }

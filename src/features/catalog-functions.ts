@@ -54,10 +54,15 @@ export type ProductInput = z.infer<typeof productSchema>;
 export const getPublicCatalogFn = createServerFn({ method: "GET" }).handler(async () => {
   const configuredNumber = (process.env["WHATSAPP_NUMBER"] ?? WHATSAPP_NUMBER).replace(/\D/g, "");
   const whatsapp = /^\d{10,15}$/.test(configuredNumber) ? configuredNumber : WHATSAPP_NUMBER;
-  if (!config()) return { products: [] as Product[], demo: true, whatsapp };
-  const response = await supabaseRequest("/rest/v1/products?select=*&published=eq.true&order=created_at.desc");
-  if (!response.ok) throw new Error("Não foi possível carregar o catálogo.");
-  return { products: (await response.json() as ProductRow[]).map(toProduct), demo: false, whatsapp };
+  if (!config()) return { products: [] as Product[], demo: true, unavailable: false, whatsapp };
+  try {
+    const response = await supabaseRequest("/rest/v1/products?select=*&published=eq.true&order=created_at.desc");
+    if (!response.ok) throw new Error(`Supabase respondeu ${response.status}`);
+    return { products: (await response.json() as ProductRow[]).map(toProduct), demo: false, unavailable: false, whatsapp };
+  } catch (error) {
+    console.error("Falha ao carregar o catálogo público", error);
+    return { products: [] as Product[], demo: false, unavailable: true, whatsapp };
+  }
 });
 
 export const getAdminProductsFn = createServerFn({ method: "GET" }).handler(async () => {
