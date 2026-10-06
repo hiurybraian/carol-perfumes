@@ -26,12 +26,12 @@ function SignIn() {
     finally { setBusy(false); }
   }
 
-  return <main className="grid min-h-screen place-items-center bg-background px-5 py-10">
-    <div className="w-full max-w-md border border-border bg-card p-8 sm:p-10">
-      <Link to="/" className="font-display text-xl">CAROL <span className="text-luxe">PERFUMES</span></Link>
-      <p className="eyebrow mt-10">Acesso reservado</p>
-      <h1 className="font-display mt-2 text-4xl">Área da Carol</h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Entre para editar os produtos da loja.</p>
+  return <main className="grid min-h-screen place-items-center bg-secondary px-5 py-10">
+    <div className="w-full max-w-md border border-border bg-card p-8 shadow-xl shadow-primary/10 sm:p-10">
+      <Link to="/" className="brand-script">Carolaine Viana<small>consultora de beleza</small></Link>
+      <p className="eyebrow mt-12">Acesso exclusivo</p>
+      <h1 className="font-display mt-2 text-4xl">Painel da Carolaine</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Entre para gerenciar os produtos Mary Kay da sua vitrine.</p>
       <form onSubmit={submit} className="mt-8 space-y-5">
         <div className="space-y-2"><Label htmlFor="email">E-mail</Label><Input id="email" name="email" type="email" autoComplete="email" required /></div>
         <div className="space-y-2"><Label htmlFor="password">Senha</Label><Input id="password" name="password" type="password" autoComplete="current-password" required /></div>

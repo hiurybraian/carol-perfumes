@@ -17,7 +17,7 @@ export function appSession() {
   const secret = process.env["SESSION_SECRET"];
   if (!secret || secret.length < 32) throw new Error("SESSION_SECRET não configurado");
   return useSession<SessionData>({
-    name: "carol-perfumes-session",
+    name: "carolaine-viana-session",
     password: secret,
     cookie: { httpOnly: true, sameSite: "lax", secure: process.env["NODE_ENV"] === "production" },
   });

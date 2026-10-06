@@ -1,18 +1,18 @@
-# Carol Perfumes
+# Carolaine Viana · Consultora Mary Kay
 
-Loja de perfumes com vitrine pública, sacola de pedidos pelo WhatsApp e painel de produtos exclusivo para Carol. Projeto [Lovable](https://lovable.dev/projects/0bf35e94-7a57-409d-b2dc-30e6cc017f16), sincronizado com `hiurybraian/carol-perfumes` na branch `main`.
+Vitrine pública de perfumes e outros produtos de beleza com CTAs para o WhatsApp e Instagram da Carolaine e painel administrativo protegido. Cada produto abre uma conversa no WhatsApp com seu nome na mensagem. Projeto [Lovable](https://lovable.dev/projects/0bf35e94-7a57-409d-b2dc-30e6cc017f16), sincronizado com `hiurybraian/carol-perfumes` na branch `main`.
 
-## Configuração
+## Configuração do catálogo e do login
 
-1. Ative um projeto Supabase ou Lovable Cloud e execute [`supabase/migrations/20261005000000_store.sql`](supabase/migrations/20261005000000_store.sql) no editor SQL.
-2. Configure as variáveis de ambiente de [`.env.example`](.env.example) no ambiente do servidor. `SESSION_SECRET` precisa ter pelo menos 32 caracteres aleatórios. `WHATSAPP_NUMBER` deve conter apenas DDI, DDD e número, por exemplo `5511999999999`.
-3. Crie a conta da Carol no Supabase Auth e conceda a ela o papel `admin` com o comando indicado ao fim da migração SQL. O papel fica em `user_roles`, nunca em `profiles`.
-4. A Carol entra em `/entrar`, cadastra os perfumes no painel e marca os itens que devem aparecer na vitrine como publicados.
+1. Ative um projeto Supabase ou Lovable Cloud e execute, nesta ordem, [`20261005000000_store.sql`](supabase/migrations/20261005000000_store.sql) e [`20261006000000_mary_kay_products.sql`](supabase/migrations/20261006000000_mary_kay_products.sql). A tabela antiga `perfumes` fica apenas por compatibilidade; a loja usa `products`.
+2. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SESSION_SECRET` no servidor conforme [`.env.example`](.env.example). O segredo da sessão precisa de pelo menos 32 caracteres aleatórios. O WhatsApp do criativo já é o padrão; `WHATSAPP_NUMBER` permite substituí-lo.
+3. Crie ou convide a conta da Carolaine no Supabase Auth, confirme a posse do e-mail informado por ela e, só então, conceda o papel `admin` na tabela `user_roles` usando o comando ao fim da nova migração. Não coloque funções de acesso em `profiles` e não crie senhas no código.
+4. A Carolaine entra em `/entrar` e pode cadastrar, editar, publicar ou excluir qualquer produto do catálogo. A vitrine mostra apenas produtos publicados.
 
-Sem as variáveis do banco, a página mostra três produtos ilustrativos com pedidos desativados. Sem um número válido de WhatsApp, o checkout também fica desativado. Nenhum produto ilustrativo é inserido no banco.
+Sem banco configurado, o site apresenta a identidade e os contatos reais da Carolaine, com o catálogo vazio e identificado como em preparação. Não há produtos ou preços fictícios. O botão de cada item cadastrado abre o WhatsApp com a mensagem `Olá, Carol, estou interessada no <nome do produto>`; os CTAs gerais já funcionam sem o banco.
 
 ## Desenvolvimento
 
-Use o gerenciador de pacotes escolhido para instalar as dependências e execute `npm run dev`. Verifique com `npm run build`, `npm run test` e `npx tsc --noEmit`.
+Instale as dependências e execute `npm run dev`. Verifique com `npm run build`, `npm run test` e `npx tsc --noEmit`.
 
-As operações internas de banco e autenticação usam server functions do TanStack Start. A vitrine é pública; o painel fica sob a hierarquia `_authenticated` e toda server function administrativa checa o papel no servidor e as políticas RLS do banco.
+As operações internas de banco e autenticação usam server functions do TanStack Start. A vitrine é pública; o painel fica sob `_authenticated`. Cada função administrativa verifica o papel no servidor e o banco aplica RLS. O código e as imagens fornecidas estão no GitHub; registros do banco e arquivos enviados ao Cloud exigem backup separado.

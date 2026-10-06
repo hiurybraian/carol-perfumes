@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Storefront } from "@/features/store/storefront";
-import { CartProvider } from "@/features/store/cart-context";
 import { getPublicCatalogFn } from "@/features/catalog-functions";
 
 // No head() here: the home route inherits title/description/og/twitter from
@@ -13,5 +12,5 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const catalog = Route.useLoaderData();
-  return <CartProvider><Storefront products={catalog.products} demo={catalog.demo} whatsapp={catalog.whatsapp} /></CartProvider>;
+  return <Storefront products={catalog.products} demo={catalog.demo} whatsapp={catalog.whatsapp} />;
 }
