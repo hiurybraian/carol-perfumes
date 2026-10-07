@@ -14,28 +14,6 @@ export const getAuthStatusFn = createServerFn({ method: "GET" }).handler(async (
   ready: Boolean(config()),
 }));
 
-export const signUpFn = createServerFn({ method: "POST" })
-  .validator((data: { email: string; password: string }) => ({
-    email: data.email.trim(),
-    password: data.password,
-  }))
-  .handler(async ({ data }) => {
-    if (!config()) return { ok: false, message: unavailableMessage };
-    if (!data.email || data.password.length < 8)
-      return { ok: false, message: "Informe um e-mail e uma senha com pelo menos 8 caracteres." };
-    const response = await supabaseRequest("/auth/v1/signup", undefined, {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-    if (!response.ok)
-      return { ok: false, message: "Não foi possível criar o acesso. Confira o e-mail e a senha." };
-    return {
-      ok: true,
-      message:
-        "Confira seu e-mail para confirmar a conta. O painel será liberado após a confirmação e a atribuição do acesso administrativo.",
-    };
-  });
-
 export const signInFn = createServerFn({ method: "POST" })
   .validator((data: { email: string; password: string }) => ({
     email: data.email.trim(),
